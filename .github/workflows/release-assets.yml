@@ -1,0 +1,28 @@
+name: Release asset guard
+
+on:
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: write
+
+jobs:
+  installers-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove any release file that is not an official installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.release.tag_name }}"
+          gh release view "$tag" --repo "${{ github.repository }}" --json assets --jq '.assets[] | "\(.name)\t\(.id)"' | while IFS=$'\t' read -r name id; do
+            [ -n "$name" ] || continue
+            if [[ "$name" =~ ^Cobentt-Harness-.+\.(AppImage|deb|exe|dmg)$ ]] || [ "$name" = "SHA256SUMS.txt" ]; then
+              echo "kept: $name"
+            else
+              echo "removed: $name"
+              gh release delete-asset "$tag" "$id" --repo "${{ github.repository }}" --yes
+            fi
+          done

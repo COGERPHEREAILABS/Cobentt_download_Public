@@ -1,0 +1,35 @@
+name: Public repo guard
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  allowlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject source code and anything outside the download documents
+        run: |
+          set -euo pipefail
+          fail=0
+          allowed='^(README\.md|LICENSE|RELEASE_NOTES\.md|\.gitignore|\.github/workflows/guard\.yml|\.github/workflows/release-assets\.yml)$'
+          while IFS= read -r -d '' file; do
+            rel="${file#./}"
+            if ! [[ "$rel" =~ $allowed ]]; then
+              echo "blocked path: $rel"
+              fail=1
+            fi
+            size=$(wc -c < "$file")
+            if [ "$size" -gt 1048576 ]; then
+              echo "file is too large to live in git: $rel ($size bytes)"
+              fail=1
+            fi
+          done < <(find . -type f -not -path './.git/*' -print0)
+          if [ "$fail" -ne 0 ]; then
+            echo "This repository may contain only the download page, license, release notes, gitignore, and these two workflows."
+            exit 1
+          fi
