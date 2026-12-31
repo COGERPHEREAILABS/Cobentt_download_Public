@@ -1,5 +1,21 @@
 # Release notes
 
+## 0.1.20
+
+Desktop installers for Cobentt Harness 0.1.20 (Linux and Windows).
+
+- Linux: AppImage (`Cobentt-Harness-0.1.20-x86_64.AppImage`), Debian package (`Cobentt-Harness-0.1.20-amd64.deb`), and `latest-linux.yml`
+- Windows: 64-bit installer (`Cobentt-Harness-0.1.20-x64.exe`), `Cobentt-Harness-0.1.20-x64.exe.blockmap`, and `latest.yml`
+- Checksums: `SHA256SUMS.txt`
+
+Updates in this release:
+- Version bump from `0.1.19` so the in-app updater offers this build cleanly
+- Fixed Google Workspace connector sign-in by baking in the default Desktop OAuth client (with a hidden custom OAuth client fallback)
+- Added `latest-linux.yml`, `latest.yml`, and `.blockmap` support to the release asset guard so the in-app Update button works
+- Windows installer built unsigned (Windows SmartScreen will warn on first launch)
+
+Source code is not part of this release.
+
 ## 0.1.19
 
 Linux desktop installers for Cobentt Harness 0.1.19.
